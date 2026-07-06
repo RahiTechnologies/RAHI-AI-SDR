@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAHI AI SDR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F1526;
+    --ink-2:#161E38;
+    --ink-3:#1E2748;
+    --ink-border:#2A3459;
+    --brass:#C9A54E;
+    --brass-dim:rgba(201,165,78,0.14);
+    --parchment:#EDE9DD;
+    --slate:#8B92AA;
+    --verified:#5FA88C;
+    --verified-dim:rgba(95,168,138,0.14);
+    --live:#6FA8D6;
+    --live-dim:rgba(111,168,214,0.14);
+    --error:#C75450;
+    --error-dim:rgba(199,84,80,0.14);
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    height:100%;
+    background:var(--ink);
+    color:var(--parchment);
+    font-family:'Inter',system-ui,sans-serif;
+  }
+
+  body{
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    overflow:hidden;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 24px;
+    background:var(--ink-2);
+    border-bottom:1px solid var(--ink-border);
+    flex-shrink:0;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .seal{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    border:1.5px solid var(--brass);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Fraunces',serif;
+    font-size:15px;
+    font-weight:600;
+    color:var(--brass);
+    flex-shrink:0;
+  }
+
+  .brand-text h1{
+    margin:0;
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:19px;
+    letter-spacing:0.2px;
+  }
+
+  .brand-text p{
+    margin:2px 0 0;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--slate);
+    letter-spacing:0.3px;
+  }
+
+  .header-right{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+
+  .status-pill{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--slate);
+    background:var(--ink-3);
+    border:1px solid var(--ink-border);
+    border-radius:20px;
+    padding:5px 12px;
+    cursor:pointer;
+    transition:border-color 0.15s;
+  }
+  .status-pill:hover{border-color:var(--brass);}
+  .status-pill:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+
+  .status-dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--slate);
+    flex-shrink:0;
+  }
+  .status-dot.on{background:var(--verified);}
+
+  .icon-btn{
+    background:none;
+    border:none;
+    color:var(--slate);
+    cursor:pointer;
+    padding:6px;
+    border-radius:8px;
+    display:flex;
+    transition:color 0.15s,background 0.15s;
+  }
+  .icon-btn:hover{color:var(--parchment); background:var(--ink-3);}
+  .icon-btn:focus-visible{outline:2px solid var(--brass); outline-offset:1px;}
+
+  /* ---------- Messages ---------- */
+  main{
+    flex:1;
+    overflow-y:auto;
+    padding:28px 0 16px;
+    background-image:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 26px);
+  }
+
+  .msg-wrap{
+    max-width:680px;
+    margin:0 auto;
+    padding:0 24px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  .row{display:flex;}
+  .row.user{justify-content:flex-end;}
+  .row.assistant{justify-content:flex-start;}
+
+  .bubble-user{
+    background:var(--brass-dim);
+    border:1px solid rgba(201,165,78,0.35);
+    color:var(--parchment);
+    padding:11px 16px;
+    border-radius:14px 14px 3px 14px;
+    max-width:75%;
+    font-size:14.5px;
+    line-height:1.5;
+  }
+
+  .card-assistant{
+    max-width:85%;
+    background:var(--ink-2);
+    border:1px solid var(--ink-border);
+    border-radius:3px 14px 14px 14px;
+    overflow:hidden;
+  }
+
+  .card-eyebrow{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.6px;
+    padding:8px 16px 0;
+    text-transform:uppercase;
+  }
+  .card-eyebrow.registry{color:var(--verified);}
+  .card-eyebrow.live{color:var(--live);}
+  .card-eyebrow.plain{color:var(--slate);}
+  .card-eyebrow.error{color:var(--error);}
+
+  .card-eyebrow .dot{
+    width:5px;height:5px;border-radius:50%;
+    background:currentColor;
+  }
+
+  .card-body{
+    padding:9px 16px 14px;
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--parchment);
+    white-space:pre-wrap;
+  }
+
+  .card-body a{color:var(--brass); text-decoration:none; border-bottom:1px solid rgba(201,165,78,0.4);}
+  .card-body a:hover{border-bottom-color:var(--brass);}
+
+  /* thinking indicator */
+  .thinking{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    padding:14px 16px;
+  }
+  .thinking span{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--slate);
+    animation:pulse 1.1s infinite ease-in-out;
+  }
+  .thinking span:nth-child(2){animation-delay:0.15s;}
+  .thinking span:nth-child(3){animation-delay:0.3s;}
+  @keyframes pulse{
+    0%,80%,100%{opacity:0.25; transform:scale(0.85);}
+    40%{opacity:1; transform:scale(1);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .thinking span{animation:none; opacity:0.6;}
+  }
+
+  /* ---------- Empty state ---------- */
+  .empty{
+    max-width:520px;
+    margin:8vh auto 0;
+    text-align:center;
+    padding:0 24px;
+  }
+  .empty .seal-lg{
+    width:56px;height:56px;
+    border-radius:50%;
+    border:1.5px solid var(--brass);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-size:22px;font-weight:600;color:var(--brass);
+    margin:0 auto 20px;
+  }
+  .empty h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:24px;
+    margin:0 0 10px;
+  }
+  .empty p{
+    color:var(--slate);
+    font-size:14.5px;
+    line-height:1.6;
+    margin:0 0 24px;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+  }
+  .chip{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--parchment);
+    background:var(--ink-2);
+    border:1px solid var(--ink-border);
+    border-radius:20px;
+    padding:8px 14px;
+    cursor:pointer;
+    transition:border-color 0.15s, color 0.15s;
+  }
+  .chip:hover{border-color:var(--brass); color:var(--brass);}
+  .chip:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+
+  /* ---------- Input bar ---------- */
+  footer{
+    flex-shrink:0;
+    background:var(--ink-2);
+    border-top:1px solid var(--ink-border);
+    padding:16px 24px 18px;
+  }
+
+  .input-wrap{
+    max-width:680px;
+    margin:0 auto;
+    display:flex;
+    align-items:flex-end;
+    gap:10px;
+    background:var(--ink-3);
+    border:1px solid var(--ink-border);
+    border-radius:14px;
+    padding:6px 6px 6px 16px;
+    transition:border-color 0.15s;
+  }
+  .input-wrap:focus-within{border-color:var(--brass);}
+
+  #composer{
+    flex:1;
+    background:none;
+    border:none;
+    color:var(--parchment);
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    line-height:1.5;
+    resize:none;
+    max-height:140px;
+    padding:9px 0;
+    outline:none;
+  }
+  #composer::placeholder{color:var(--slate);}
+
+  #send-btn{
+    background:var(--brass);
+    border:none;
+    color:var(--ink);
+    width:34px;height:34px;
+    border-radius:9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+    transition:opacity 0.15s, transform 0.1s;
+  }
+  #send-btn:hover{opacity:0.88;}
+  #send-btn:active{transform:scale(0.94);}
+  #send-btn:disabled{opacity:0.35; cursor:not-allowed;}
+  #send-btn:focus-visible{outline:2px solid var(--parchment); outline-offset:2px;}
+
+  .footnote{
+    max-width:680px;
+    margin:9px auto 0;
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--slate);
+  }
+  .footnote button{
+    background:none;
+    border:none;
+    color:var(--slate);
+    font-family:inherit;
+    font-size:inherit;
+    cursor:pointer;
+    text-decoration:underline;
+    padding:0;
+  }
+  .footnote button:hover{color:var(--parchment);}
+
+  /* ---------- Settings modal ---------- */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(6,9,18,0.72);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:10;
+  }
+  .overlay.open{display:flex;}
+
+  .modal{
+    background:var(--ink-2);
+    border:1px solid var(--ink-border);
+    border-radius:16px;
+    max-width:440px;
+    width:100%;
+    padding:26px;
+  }
+  .modal h3{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:19px;
+    margin:0 0 6px;
+  }
+  .modal p{
+    color:var(--slate);
+    font-size:13px;
+    line-height:1.55;
+    margin:0 0 18px;
+  }
+  .modal label{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.4px;
+    text-transform:uppercase;
+    color:var(--slate);
+    margin-bottom:7px;
+  }
+  .modal input[type="text"]{
+    width:100%;
+    background:var(--ink-3);
+    border:1px solid var(--ink-border);
+    color:var(--parchment);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    padding:11px 13px;
+    border-radius:9px;
+    outline:none;
+    margin-bottom:18px;
+  }
+  .modal input[type="text"]:focus{border-color:var(--brass);}
+
+  .modal-actions{
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+  }
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:500;
+    padding:9px 18px;
+    border-radius:9px;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+  .btn-primary{background:var(--brass); color:var(--ink); border:none;}
+  .btn-primary:hover{opacity:0.9;}
+  .btn-ghost{background:none; color:var(--slate); border:1px solid var(--ink-border);}
+  .btn-ghost:hover{color:var(--parchment); border-color:var(--slate);}
+  .btn:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+
+  /* scrollbar */
+  main::-webkit-scrollbar{width:8px;}
+  main::-webkit-scrollbar-thumb{background:var(--ink-border); border-radius:4px;}
+
+  @media (max-width:560px){
+    header{padding:14px 16px;}
+    .brand-text p{display:none;}
+    .msg-wrap{padding:0 14px;}
+    footer{padding:12px 14px 14px;}
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="seal">R</div>
+      <div class="brand-text">
+        <h1>RAHI AI SDR</h1>
+        <p id="record-count">your outreach assistant</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="status-pill" id="status-pill" title="Connection settings">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-label">Not connected</span>
+      </button>
+      <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="empty-state" class="empty">
+      <div class="seal-lg">R</div>
+      <h2>What would you like to know?</h2>
+      <p>Ask about any company or contact. Answers pull from your saved registry first, and fall back to a live lookup for anything not yet on file.</p>
+      <div class="chips">
+        <button class="chip" data-q="How many contacts do you have?">How many contacts do you have?</button>
+        <button class="chip" data-q="Which segments have the most contacts?">Which segments have the most contacts?</button>
+        <button class="chip" data-q="Tell me about the contacts from">Tell me about the contacts from…</button>
+      </div>
+    </div>
+    <div class="msg-wrap" id="msg-wrap"></div>
+  </main>
+
+  <footer>
+    <div class="input-wrap">
+      <textarea id="composer" placeholder="Ask about a company or contact…" rows="1"></textarea>
+      <button id="send-btn" aria-label="Send">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M5 12h14M13 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+    <div class="footnote">
+      <span id="session-label">session ready</span>
+      <button id="reset-btn">Start new conversation</button>
+    </div>
+  </footer>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h3>Connect your assistant</h3>
+      <p>Paste the webhook URL from your n8n chat workflow. Open the workflow → click the Chat Trigger node → copy the Production URL (make sure "Make Chat Publicly Available" is turned on).</p>
+      <label for="webhook-input">Webhook URL</label>
+      <input type="text" id="webhook-input" placeholder="https://your-instance.app.n8n.cloud/webhook/…">
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="modal-save">Save &amp; connect</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function makeId(){
+    if(window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    return 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2,10);
+  }
+
+  const STORAGE_KEY = 'nbfc_registry_webhook_url';
+  const SESSION_KEY = 'nbfc_registry_session_id';
+
+  // Some browsers restrict localStorage for files opened directly (file://).
+  // Fall back to in-memory storage so the app still works either way.
+  const memoryStore = {};
+  const safeStorage = {
+    get(key){
+      try{ return localStorage.getItem(key); }
+      catch(e){ return memoryStore[key] ?? null; }
+    },
+    set(key, value){
+      try{ localStorage.setItem(key, value); }
+      catch(e){ memoryStore[key] = value; }
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const mainEl = $('main');
+  const msgWrap = $('msg-wrap');
+  const emptyState = $('empty-state');
+  const composer = $('composer');
+  const sendBtn = $('send-btn');
+  const overlay = $('overlay');
+  const webhookInput = $('webhook-input');
+  const statusDot = $('status-dot');
+  const statusLabel = $('status-label');
+
+  let webhookUrl = safeStorage.get(STORAGE_KEY) || '';
+  let sessionId = safeStorage.get(SESSION_KEY) || makeId();
+  safeStorage.set(SESSION_KEY, sessionId);
+
+  function refreshStatus(){
+    if(webhookUrl){
+      statusDot.classList.add('on');
+      statusLabel.textContent = 'Connected';
+    } else {
+      statusDot.classList.remove('on');
+      statusLabel.textContent = 'Not connected';
+    }
+  }
+  refreshStatus();
+
+  function openSettings(){
+    webhookInput.value = webhookUrl;
+    overlay.classList.add('open');
+    webhookInput.focus();
+  }
+  function closeSettings(){ overlay.classList.remove('open'); }
+
+  $('status-pill').addEventListener('click', openSettings);
+  $('settings-btn').addEventListener('click', openSettings);
+  $('modal-cancel').addEventListener('click', closeSettings);
+  overlay.addEventListener('click', (e) => { if(e.target === overlay) closeSettings(); });
+
+  $('modal-save').addEventListener('click', () => {
+    webhookUrl = webhookInput.value.trim();
+    safeStorage.set(STORAGE_KEY, webhookUrl);
+    refreshStatus();
+    closeSettings();
+  });
+
+  $('reset-btn').addEventListener('click', () => {
+    sessionId = makeId();
+    safeStorage.set(SESSION_KEY, sessionId);
+    msgWrap.innerHTML = '';
+    emptyState.style.display = 'block';
+    $('session-label').textContent = 'new session started';
+    setTimeout(() => $('session-label').textContent = 'session ready', 2000);
+  });
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      composer.value = chip.dataset.q;
+      composer.focus();
+      autoGrow();
+    });
+  });
+
+  function autoGrow(){
+    composer.style.height = 'auto';
+    composer.style.height = Math.min(composer.scrollHeight, 140) + 'px';
+  }
+  composer.addEventListener('input', autoGrow);
+
+  composer.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  sendBtn.addEventListener('click', sendMessage);
+
+  function addUserMessage(text){
+    emptyState.style.display = 'none';
+    const row = document.createElement('div');
+    row.className = 'row user';
+    row.innerHTML = `<div class="bubble-user"></div>`;
+    row.querySelector('.bubble-user').textContent = text;
+    msgWrap.appendChild(row);
+    mainEl.scrollTop = mainEl.scrollHeight;
+  }
+
+  function addThinking(){
+    const row = document.createElement('div');
+    row.className = 'row assistant';
+    row.id = 'thinking-row';
+    row.innerHTML = `<div class="card-assistant"><div class="thinking"><span></span><span></span><span></span></div></div>`;
+    msgWrap.appendChild(row);
+    mainEl.scrollTop = mainEl.scrollHeight;
+  }
+
+  function removeThinking(){
+    const el = $('thinking-row');
+    if(el) el.remove();
+  }
+
+  function linkify(text){
+    const escaped = text
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return escaped.replace(/(https?:\/\/[^\s)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }
+
+  function addAssistantMessage(text, kind){
+    removeThinking();
+    const row = document.createElement('div');
+    row.className = 'row assistant';
+    const eyebrowMap = {
+      registry: { cls:'registry', label:'From your registry' },
+      live: { cls:'live', label:'Live lookup' },
+      error: { cls:'error', label:'Connection issue' },
+      plain: { cls:'plain', label:'Assistant' }
+    };
+    const eb = eyebrowMap[kind] || eyebrowMap.plain;
+    row.innerHTML = `
+      <div class="card-assistant">
+        <div class="card-eyebrow ${eb.cls}"><span class="dot"></span>${eb.label}</div>
+        <div class="card-body">${linkify(text)}</div>
+      </div>`;
+    msgWrap.appendChild(row);
+    mainEl.scrollTop = mainEl.scrollHeight;
+  }
+
+  function classifyResponse(text){
+    const lower = text.toLowerCase();
+    if(lower.includes('live lookup') || lower.includes('live apollo') || lower.includes('fetched live')) return 'live';
+    if(lower.includes("don't have") || lower.includes('do not have') || lower.includes('not in the') || lower.includes('no enrichment data')) return 'plain';
+    return 'registry';
+  }
+
+  async function sendMessage(){
+    const text = composer.value.trim();
+    if(!text) return;
+
+    if(!webhookUrl){
+      openSettings();
+      return;
+    }
+
+    addUserMessage(text);
+    composer.value = '';
+    autoGrow();
+    sendBtn.disabled = true;
+    addThinking();
+
+    try{
+      const res = await fetch(webhookUrl, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ chatInput: text, sessionId: sessionId })
+      });
+
+      if(!res.ok){
+        throw new Error('HTTP ' + res.status);
+      }
+
+      const data = await res.json();
+      const reply = data.output ?? data.text ?? data.message ?? data.response ??
+                    (typeof data === 'string' ? data : JSON.stringify(data));
+
+      addAssistantMessage(reply, classifyResponse(reply));
+    } catch(err){
+      addAssistantMessage(
+        "Couldn't reach your workflow. Check that the webhook URL in Settings is correct and that your n8n workflow is active.",
+        'error'
+      );
+    } finally {
+      sendBtn.disabled = false;
+      composer.focus();
+    }
+  }
+
+  if(!webhookUrl){
+    setTimeout(openSettings, 400);
+  }
+</script>
+
+</body>
+</html>
